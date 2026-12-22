@@ -1,4 +1,4 @@
-# Hogwood
+# PiggyLand
 
 A 3D open-world browser game where you play a very fat pig in a very big forest. Eat everything, dig up truffles, roll in mud, talk to other pigs, finish seven missions and do not get eaten.
 

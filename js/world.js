@@ -1,4 +1,4 @@
-// The forest of Hogwood: ground, water, sky, plants, buildings. Exports what the game needs to walk on it.
+// The forest of PiggyLand: ground, water, sky, plants, buildings. Exports what the game needs to walk on it.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng,noise,fbm,lerp,clamp,smooth,polyDist,HALF,EDGE,PLACES as P,ROAD,RIVER,TRAILS} from './util.js';

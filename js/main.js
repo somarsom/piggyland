@@ -1,4 +1,4 @@
-// Hogwood: the game loop. Player, camera, light, rules. World, animals, missions and UI live in their own files.
+// PiggyLand: the game loop. Player, camera, light, rules. World, animals, missions and UI live in their own files.
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
