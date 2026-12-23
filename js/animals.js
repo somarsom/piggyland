@@ -113,7 +113,15 @@ function farmerDef(){
     tint(x,y,z,c){const n=.88+.24*noise(x*30+z*9,y*30);return c.map(q=>q*n)},
     extras:[{geo:brim,b:'head',col:HAT},{geo:crown,b:'head',col:HAT},...fork],gloss:[1,-1].map(s=>({geo:sph(.037*s,1.665,.112,.012),b:'head',colFn:(x,y,z)=>z>.121?[.02,.02,.03]:[.8,.78,.75]}))};
 }
-const DEFS={pig:pigDef,wolf:()=>caninedef('wolf'),dog:()=>caninedef('dog'),bear:bearDef,farmer:farmerDef},MODELS={};
+// A person in marker colours: red skin, green top, blue trousers, black hair and shoes. look() swaps in real ones.
+function humanDef(){const d=farmerDef(),R=[1,0,0],G=[0,1,0],B=[0,0,1],K=[0,0,0];
+  d.parts=[{c:[0,.95,0],r:[.165,.14,.12],b:'root',col:B},{c:[0,1.08,.01],r:[.16,.17,.12],b:'root',col:G,k:.07},{c:[0,1.27,0],r:[.195,.2,.125],b:'chest',col:G,k:.07},{a:[0,1.42,0],e:[0,1.53,.01],r:[.058,.052],b:'chest',col:R,k:.03},
+    {c:[0,1.65,.015],r:[.088,.12,.105],b:'head',col:R,k:.03},{c:[0,1.70,-.022],r:[.102,.105,.105],b:'head',col:K,k:.012},{c:[0,1.638,.125],r:[.016,.026,.024],b:'head',col:R,k:.02},{c:[.093,1.64,.01],r:[.016,.03,.022],b:'head',col:R,k:.01,m:1},{c:[.038,1.688,.10],r:[.026,.007,.014],b:'head',col:K,k:.008,m:1},
+    ...d.parts.filter(p=>/^a|^l/.test(p.b)).map(p=>({...p,col:p.b==='aL'?G:p.b==='a2L'?R:p.col[2]>.2?B:K}))];
+  delete d.tint;d.extras=[];return d}
+const LOOKS={};
+function look(L){return LOOKS[L.id]??=(()=>{const m=prepare('human'),g=m.body.clone(),c=g.attributes.color.clone(),p=g.attributes.position;for(let i=0;i<c.count;i++){const r=c.getX(i),q=c.getY(i),b=c.getZ(i),k=Math.max(0,1-r-q-b),n=.88+.24*noise(p.getX(i)*30+p.getZ(i)*9,p.getY(i)*30);c.setXYZ(i,...[0,1,2].map(j=>(r*L.skin[j]+q*L.top[j]+b*L.leg[j]+k*L.hair[j])*n))}g.setAttribute('color',c);return{...m,body:g}})()}
+const DEFS={human:humanDef,pig:pigDef,wolf:()=>caninedef('wolf'),dog:()=>caninedef('dog'),bear:bearDef,farmer:farmerDef},MODELS={};
 export const kinds=Object.keys(DEFS);
 export const prepare=k=>MODELS[k]??=sculpt(DEFS[k]());
 
@@ -140,8 +148,8 @@ export function spawn(kind,o={}){
   const pig=kind==='pig',u={uMud:{value:0},uSpots:{value:o.spots||0},uSkin:pig?glow:{value:0},uTone:{value:new THREE.Color(...(o.tone||[1,1,1]))},uSpot:{value:new THREE.Color(...(o.spot||[.03,.025,.025]))}};
   const body=skin(pig?new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.58,sheen:.45,sheenRoughness:.45,sheenColor:new THREE.Color(1,.75,.66)}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92}),u);
   const hair=skin(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,side:THREE.DoubleSide}),u,true);
-  const g=assemble(prepare(kind),{body,hair,gloss:glossMat});g.scale.setScalar(o.size||1);
-  return kind==='farmer'?new Biped(g,u,o):new Quad(g,u,o,kind);
+  const g=assemble(o.look?look(o.look):prepare(kind),{body,hair,gloss:glossMat});g.scale.setScalar(o.size||1);
+  return kind==='farmer'||kind==='human'?new Biped(g,u,o):new Quad(g,u,o,kind);
 }
 
 /* ---------- movement ---------- */
@@ -183,21 +191,23 @@ class Quad extends Base{
   }
 }
 class Biped extends Base{
+  constructor(g,u,o){super(g,u,o);this.free=o.free}
   update(dt,s={}){const B=this.B,sp=s.speed||0,mv=clamp(sp/1.2),run=smooth(2,5,sp);this.t+=dt;this.phase+=dt*sp/lerp(1.4,2.4,run)*Math.PI*2;const p=this.phase,a=lerp(.42,.85,run)*mv;
     for(const[k,o]of[['L',0],['R',Math.PI]]){B['l'+k].rotation.x=Math.sin(p+o)*a;B['l2'+k].rotation.x=Math.max(0,-Math.cos(p+o))*a*1.5+.06}
-    B.aL.rotation.x=-Math.sin(p)*a*.8;B.a2L.rotation.x=-.3-run*.9;const j=s.bite||0;B.aR.rotation.x=-.35*(1+run*.3)-j*.9;B.a2R.rotation.x=.3+j*.75;
+    B.aL.rotation.x=-Math.sin(p)*a*.8;B.a2L.rotation.x=-.3-run*.9;const j=s.bite||0;if(this.free){B.aR.rotation.x=Math.sin(p)*a*.8-(s.wave?2.4:0);B.a2R.rotation.x=-.3-run*.9}else{B.aR.rotation.x=-.35*(1+run*.3)-j*.9;B.a2R.rotation.x=.3+j*.75}
     B.root.position.y=.92+Math.abs(Math.cos(p))*.04*mv;B.chest.rotation.x=run*.22+Math.sin(this.t*2)*.015+j*.3;B.head.rotation.y=Math.sin(this.t*.6)*.35*(1-mv);
     this.fall=damp(this.fall,s.down?1:0,7,dt);B.root.rotation.x=-this.fall*1.5;B.root.position.y-=this.fall*.75}
 }
 /* ---------- hats ---------- */
 export const HATS={
-  shades:{name:'Cool shades',cost:2},mushroom:{name:'Mushroom cap',cost:3},straw:{name:"Farmer's straw hat",cost:4},crown:{name:'Crown of the Fat King',cost:10}};
+  shades:{name:'Cool shades',cost:2},mushroom:{name:'Mushroom cap',cost:3},straw:{name:"Farmer's straw hat",cost:4},tophat:{name:'Opera top hat',cost:8},crown:{name:'Crown of the Fat King',cost:10}};
 export function wear(pig,id){
   if(pig.hat)pig.hat.removeFromParent();pig.hat=null;if(!HATS[id])return;const g=new THREE.Group(),M=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),add=(geo,mat,x,y,z)=>{const h=new THREE.Mesh(geo,mat);h.position.set(x,y,z);h.castShadow=true;g.add(h);return h};
   // positions are relative to the head bone, which rests at (0, .74, .68)
   if(id==='shades'){const m=new THREE.MeshPhysicalMaterial({color:0x050505,roughness:.05,clearcoat:1});for(const s of[1,-1]){const l=add(new THREE.SphereGeometry(.062,16,10),m,.128*s,.128,.352);l.scale.set(1,.72,.35);l.rotation.y=.5*s;const a=add(new THREE.BoxGeometry(.012,.02,.24),m,.2*s,.15,.23);a.rotation.y=.12*s}add(new THREE.BoxGeometry(.17,.018,.02),m,0,.150,.385)}
   if(id==='straw'){add(new THREE.CylinderGeometry(.30,.33,.02,28),M(0xc9a24f,.95),0,.262,.14);add(new THREE.CylinderGeometry(.13,.165,.15,22),M(0xc9a24f,.95),0,.34,.14);add(new THREE.CylinderGeometry(.168,.17,.035,22),M(0x8c1c13),0,.285,.14);g.rotation.x=-.08}
   if(id==='mushroom'){const c=add(new THREE.SphereGeometry(.23,24,12,0,7,0,1.6),M(0xb3170f,.35),0,.235,.14);c.scale.y=.8;for(let i=0;i<13;i++){const a=i*2.4,r=.35+(i%4)*.3,p=X.set(Math.sin(r)*Math.cos(a),Math.cos(r)*.8,Math.sin(r)*Math.sin(a)).multiplyScalar(.228);const d=add(new THREE.SphereGeometry(.026,8,6),M(0xf4ead6),p.x,.235+p.y,.14+p.z);d.scale.y=.6}}
+  if(id==='tophat'){const m=M(0x0b0b0e,.35);add(new THREE.CylinderGeometry(.23,.23,.018,28),m,0,.262,.14);add(new THREE.CylinderGeometry(.155,.135,.25,26),m,0,.39,.14);add(new THREE.CylinderGeometry(.139,.137,.05,26),M(0x8c1230),0,.295,.14)}
   if(id==='crown'){const m=M(0xf2b632,.22,1);add(new THREE.CylinderGeometry(.135,.12,.07,24,1,true),Object.assign(m,{side:2}),0,.285,.14);for(let i=0;i<8;i++){const a=i/8*6.283;add(new THREE.ConeGeometry(.032,.09,4),m,Math.cos(a)*.13,.36,.14+Math.sin(a)*.13);add(new THREE.SphereGeometry(.017,8,6),M(i%2?0xc01030:0x1060c0,.1),Math.cos(a)*.137,.29,.14+Math.sin(a)*.137)}}
   pig.B.head.add(g);pig.hat=g;
 }

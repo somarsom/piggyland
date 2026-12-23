@@ -1,6 +1,6 @@
 # PiggyLand
 
-A 3D open-world browser game where you play a very fat pig in a very big forest. Eat everything, dig up truffles, roll in mud, talk to other pigs, finish seven missions and do not get eaten.
+A 3D open-world browser game where you play a very fat pig with a forest, a flat in Mountain View and no self-control. Eat everything, dig up truffles, roll in mud, talk to other pigs, finish ten missions and do not get eaten.
 
 ## Play
 
@@ -28,4 +28,4 @@ Then visit http://localhost:8000. An internet connection is needed, because thre
 
 ## Code
 
-There is no build step. `js/main.js` is the game loop, `js/world.js` the forest, `js/animals.js` and `js/sculpt.js` the creatures, `js/missions.js` the story, `js/predators.js` the enemies, `js/voice.js` and `js/audio.js` the sound.
+There is no build step. `js/main.js` is the game loop, `js/world.js` the forest, `js/city.js` the city, `js/animals.js` and `js/sculpt.js` the creatures, `js/missions.js` the story, `js/predators.js` the enemies, `js/voice.js` and `js/audio.js` the sound.

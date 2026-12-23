@@ -18,13 +18,15 @@ function shape(x,z){
   return h}
 export let WALLOW_Y=7.03;
 function build(){for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)H[j*(N+1)+i]=shape(i*STEP-HALF,j*STEP-HALF)}
-export function height(x,z){const u=clamp((x+HALF)/STEP,0,N-.001),v=clamp((z+HALF)/STEP,0,N-.001),i=u|0,j=v|0,f=u-i,g=v-j,k=j*(N+1)+i,a=H[k],b=H[k+1],c=H[k+N+1],d=H[k+N+2];
+// the city lives far to the east (x > 1000) and plugs its own ground in here
+export const city={};
+export function height(x,z){if(x>1000)return city.h?city.h(x,z):0;const u=clamp((x+HALF)/STEP,0,N-.001),v=clamp((z+HALF)/STEP,0,N-.001),i=u|0,j=v|0,f=u-i,g=v-j,k=j*(N+1)+i,a=H[k],b=H[k+1],c=H[k+N+1],d=H[k+N+2];
   return f+g<1?a+(b-a)*f+(c-a)*g:d+(c-d)*(1-f)+(b-d)*(1-g)}
-export function normal(x,z,o,e=.7){return o.set(height(x-e,z)-height(x+e,z),2*e,height(x,z-e)-height(x,z+e)).normalize()}
+export function normal(x,z,o,e=.7){if(x>1000)return city.n(x,z,o);return o.set(height(x-e,z)-height(x+e,z),2*e,height(x,z-e)-height(x,z+e)).normalize()}
 // r trail or dirt, g mud, b leaf litter, a ploughed field
 const M=512,MASK=new Uint8Array(M*M*4);
 const mask=(x,z,c)=>{const i=clamp((x+HALF)/(2*HALF)*M|0,0,M-1),j=clamp((z+HALF)/(2*HALF)*M|0,0,M-1);return MASK[(j*M+i)*4+c]/255};
-export const surface=(x,z)=>mask(x,z,1)>.5?'mud':mask(x,z,0)>.4?'dirt':'grass';
+export const surface=(x,z)=>x>1000?'dirt':mask(x,z,1)>.5?'mud':mask(x,z,0)>.4?'dirt':'grass';
 export const FIELD={x0:-172,x1:-140,z0:112,z1:142};
 export const forest=(x,z)=>smooth(-.22,.12,fbm(x*.016+40,z*.016));
 function paintMask(){for(let j=0;j<M;j++)for(let i=0;i<M;i++){const x=(i+.5)/M*2*HALF-HALF,z=(j+.5)/M*2*HALF-HALF,k=(j*M+i)*4;
@@ -44,8 +46,9 @@ export function collide(p,r){let hit=false;
   for(const c of near(p.x,p.z)){if(p.y>c.top)continue;const dx=p.x-c.x,dz=p.z-c.z,R=c.r+r,d=dx*dx+dz*dz;if(d<R*R&&d>1e-6){const l=Math.sqrt(d);p.x=c.x+dx/l*R;p.z=c.z+dz/l*R;hit=true}}
   for(const b of boxes){if(p.y>b.top||p.x<b.x0-r||p.x>b.x1+r||p.z<b.z0-r||p.z>b.z1+r)continue;const cx=clamp(p.x,b.x0,b.x1),cz=clamp(p.z,b.z0,b.z1),dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz);
     if(d>1e-5){if(d<r){p.x=cx+dx/d*r;p.z=cz+dz/d*r;hit=true}}else{const o=[p.x-b.x0,b.x1-p.x,p.z-b.z0,b.z1-p.z],m=o.indexOf(Math.min(...o));if(m===0)p.x=b.x0-r;if(m===1)p.x=b.x1+r;if(m===2)p.z=b.z0-r;if(m===3)p.z=b.z1+r;hit=true}}
+  if(p.x>1000)return city.bound(p)||hit;
   const e=Math.hypot(p.x,p.z);if(e>EDGE){p.x*=EDGE/e;p.z*=EDGE/e;hit=true}
-  if(p.z>184&&p.x<-150){p.z=184;hit=true}
+  if(p.z>206&&p.x<-150){p.z=206;hit=true}
   return hit}
 
 /* ---------- shared uniforms ---------- */
@@ -113,12 +116,12 @@ function water(){
 
 /* ---------- plants ---------- */
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-function tube(pts,rad,sides){const c=new THREE.CatmullRomCurve3(pts),n=pts.length*2,P=[],Q=[],W=[],I=[],t=V(0,0,0),s=V(0,0,0),b=V(0,0,0);let len=0,pr=c.getPoint(0);s.set(1,0,0);
+export function tube(pts,rad,sides){const c=new THREE.CatmullRomCurve3(pts),n=pts.length*2,P=[],Q=[],W=[],I=[],t=V(0,0,0),s=V(0,0,0),b=V(0,0,0);let len=0,pr=c.getPoint(0);s.set(1,0,0);
   for(let i=0;i<=n;i++){const p=c.getPoint(i/n);c.getTangent(i/n,t);len+=p.distanceTo(pr);pr=p;s.addScaledVector(t,-s.dot(t)).normalize();b.crossVectors(t,s);const r=rad(i/n);
     for(let j=0;j<=sides;j++){const a=j/sides*Math.PI*2,x=Math.cos(a),y=Math.sin(a),nx=s.x*x+b.x*y,ny=s.y*x+b.y*y,nz=s.z*x+b.z*y;P.push(p.x+nx*r,p.y+ny*r,p.z+nz*r);Q.push(nx,ny,nz);W.push(j/sides*2,len*.35)}}
   for(let i=0;i<n;i++)for(let j=0;j<sides;j++){const a=i*(sides+1)+j,d=a+sides+1;I.push(a,a+1,d,a+1,d+1,d)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(W,2));g.setIndex(I);return g}
-class Cards{constructor(){this.P=[];this.Q=[];this.W=[];this.C=[];this.I=[]}
+export class Cards{constructor(){this.P=[];this.Q=[];this.W=[];this.C=[];this.I=[]}
   add(c,u,v,shade,nor){const n=this.P.length/3;for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const p=V(c.x+u.x*a+v.x*b,c.y+u.y*a+v.y*b,c.z+u.z*a+v.z*b);this.P.push(p.x,p.y,p.z);const q=nor(p);this.Q.push(q.x,q.y,q.z);this.W.push(a*.5+.5,b*.5+.5);const s=shade(p);this.C.push(s,s,s)}this.I.push(n,n+1,n+2,n,n+2,n+3)}
   geo(){const g=new THREE.BufferGeometry();for(const[k,a,n]of[['position',this.P,3],['normal',this.Q,3],['uv',this.W,2],['color',this.C,3]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));g.setIndex(this.I);return g}}
 const rv=(r)=>V(r()*2-1,r()*2-1,r()*2-1).normalize();
@@ -145,7 +148,8 @@ function rock(seed){const g=new THREE.IcosahedronGeometry(1,4),p=g.attributes.po
   // weld by position so shading is smooth
   g.computeVertexNormals();const m=new Map(),n=g.attributes.normal;for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*500)).join();const a=m.get(k)||[0,0,0,[]];a[0]+=n.getX(i);a[1]+=n.getY(i);a[2]+=n.getZ(i);a[3].push(i);m.set(k,a)}for(const a of m.values()){const l=Math.hypot(a[0],a[1],a[2]);for(const i of a[3])n.setXYZ(i,a[0]/l,a[1]/l,a[2]/l)}return g}
 
-const leafMat=(tex,name,sway)=>patch(new THREE.MeshStandardMaterial({map:tex,vertexColors:true,alphaTest:.42,side:THREE.DoubleSide,roughness:.72}),'leaf'+name,
+export const kit={trees:[]};
+export const leafMat=(tex,name,sway)=>patch(new THREE.MeshStandardMaterial({map:tex,vertexColors:true,alphaTest:.42,side:THREE.DoubleSide,roughness:.72}),'leaf'+name,
   [['#include <common>','#include <common>\nuniform float uTime;'],['#include <begin_vertex>',`#include <begin_vertex>
    {vec3 ip=vec3(0.);
    #ifdef USE_INSTANCING
@@ -156,7 +160,7 @@ const leafMat=(tex,name,sway)=>patch(new THREE.MeshStandardMaterial({map:tex,ver
    ['#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat bk=pow(clamp(dot(-normalize(vViewPosition),uSunV),0.,1.),2.5);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.25,1.15,.45)*(bk*.60+.09)*uTrans;']]);
 
 export const chunks=[];
-function scatter(scene,list,parts,{size=80,far=1e9,near:nr=0,cast=true,recv=true}={}){const by=new Map();for(const o of list){const k=Math.floor(o.x/size)+','+Math.floor(o.z/size);(by.get(k)||by.set(k,[]).get(k)).push(o)}
+export function scatter(scene,list,parts,{size=80,far=1e9,near:nr=0,cast=true,recv=true}={}){const by=new Map();for(const o of list){const k=Math.floor(o.x/size)+','+Math.floor(o.z/size);(by.get(k)||by.set(k,[]).get(k)).push(o)}
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
   for(const[k,a]of by){const[ci,cj]=k.split(',').map(Number),ms=[];for(const[g,mat]of parts){const I=new THREE.InstancedMesh(g,mat,a.length);a.forEach((o,i)=>{e.set(o.rx||0,o.ry||0,o.rz||0);q.setFromEuler(e);I.setMatrixAt(i,m.compose(V(o.x,o.y,o.z),q,V(o.s*(o.sx||1),o.s*(o.sy||1),o.s*(o.sx||1))));if(o.c&&mat.vertexColors)I.setColorAt(i,o.c)});I.castShadow=cast;I.receiveShadow=recv;I.computeBoundingSphere();scene.add(I);ms.push(I)}
     chunks.push({x:(ci+.5)*size,z:(cj+.5)*size,near:nr,far,ms})}}
@@ -175,11 +179,11 @@ function plants(scene,r){
     const c0=new THREE.Color();if(k===3)c0.setRGB(1+r()*.5,.95+r()*.15,.7);else if(k<2&&r()<.16)c0.setRGB(1.75,.95,.5);else c0.setRGB(.82+r()*.4,.85+r()*.3,.8+r()*.3);
     L[k].push({x,y:h-.1,z,s,sy:.9+r()*.25,ry:r()*6.28,rx:(r()-.5)*.07,rz:(r()-.5)*.07,c:c0});addCircle(x,z,kinds[k][2]*s*1.1);if(k<2&&R<250)spots.oak.push({x,z})}
   for(let i=0;i<14;i++){const a=i/14*6.28+r()*.3,R=6+(i%3)*4.8,x=P.orchard.x+Math.cos(a)*R,z=P.orchard.z+Math.sin(a)*R;L[0].push({x,y:height(x,z)-.1,z,s:.52+r()*.1,ry:r()*6,c:new THREE.Color(1.05,1.1,.9)});addCircle(x,z,.25);spots.apple.push({x,z})}
-  kinds.forEach(([k,f],i)=>{const h=f(false),l=f(true),[b,g]=mats[k];scatter(scene,L[i],[[h.trunk,b],[h.leaf,g]],{far:105});scatter(scene,L[i],[[l.trunk,b],[l.leaf,g]],{near:105,cast:false})});
+  kinds.forEach(([k,f],i)=>{const h=f(false),l=f(true),[b,g]=mats[k];kit.trees.push({h,l,b,g});scatter(scene,L[i],[[h.trunk,b],[h.leaf,g]],{far:105});scatter(scene,L[i],[[l.trunk,b],[l.leaf,g]],{near:105,cast:false})});
   const bL=[[],[]],bmats=leafMat(T.foliage('bush'),'u',.02);for(let i=0,k=0;i<4000&&k<330;i++){const x=(r()-.5)*500,z=(r()-.5)*500;if(!clear(x,z,1)||forest(x,z)<.12||height(x,z)>48)continue;const s=1+r()*.75;k++;bL[k%2].push({x,y:height(x,z)-.12,z,s,ry:r()*6,c:new THREE.Color(.8+r()*.4,.85+r()*.3,.8)});spots.bush.push({x,z,r:1.15*s,s})}
-  bL.forEach((b,i)=>scatter(scene,b,[[bush(i+2),bmats]],{far:150}));
+  kit.bush=[bush(2),bmats];bL.forEach((b,i)=>scatter(scene,b,[[bush(i+2),bmats]],{far:150}));
   const fL=[],fm=leafMat(T.foliage('fern'),'f',.03);for(let i=0;i<9000&&fL.length<1500;i++){const x=(r()-.5)*500,z=(r()-.5)*500;if(!clear(x,z,0)||forest(x,z)<.45||fbm(x*.06,z*.06)<-.05)continue;fL.push({x,y:height(x,z)-.03,z,s:.7+r()*.8,ry:r()*6,c:new THREE.Color(.8+r()*.4,.9+r()*.3,.8)})}
-  scatter(scene,fL,[[fern(1),fm]],{size:50,far:85});
+  kit.fern=[fern(1),fm];scatter(scene,fL,[[fern(1),fm]],{size:50,far:85});
   const tx=U.rock,rm=new THREE.MeshStandardMaterial({map:tx.map,normalMap:tx.normal,roughness:.93}),rL=[[],[],[]];
   for(let i=0,k=0;i<4000&&k<430;i++){const a=r()*6.28,R=Math.sqrt(r())*290,x=Math.cos(a)*R,z=Math.sin(a)*R;const water=height(x,z)<1.6;if(!water&&!clear(x,z,1.5))continue;if(!water&&r()<.35)continue;const s=r()<.12?1.5+r()*1.9:.22+r()*.75;k++;rL[k%3].push({x,y:height(x,z)-s*.18,z,s,sy:.7+r()*.6,sx:.8+r()*.5,ry:r()*6,rx:r()*.4});if(s>.45)addCircle(x,z,s*.92,height(x,z)+s*.55)}
   // the bear cave is a horseshoe of boulders, the wolf den a rocky ring
@@ -248,10 +252,11 @@ function buildings(scene){
   // fence round the field, with gaps where pigs have been
   const rail=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.round(L/2.6),a=Math.atan2(-(z1-z0),x1-x0);for(let i=0;i<=n;i++){const t=i/n;box(M.wood,.15,1.25,.15,lerp(x0,x1,t),F+.6,lerp(z0,z1,t),a)}for(const y of[.45,.95])box(M.wood,L,.13,.06,(x0+x1)/2,F+y,(z0+z1)/2,a);addBox(Math.min(x0,x1)-.1,Math.min(z0,z1)-.1,Math.max(x0,x1)+.1,Math.max(z0,z1)+.1,F+1.1)};
   const f=FIELD;rail(f.x0-1,f.z0-1,f.x0+13,f.z0-1);rail(f.x0+18,f.z0-1,f.x1+1,f.z0-1);rail(f.x1+1,f.z0-1,f.x1+1,f.z0+11);rail(f.x1+1,f.z0+15,f.x1+1,f.z1+1);rail(f.x0-1,f.z1+1,f.x1+1,f.z1+1);rail(f.x0-1,f.z0-1,f.x0-1,f.z0+17);rail(f.x0-1,f.z0+21,f.x0-1,f.z1+1);
-  // ---- the road out, closed for now
+  // ---- the road to the city
   {const c=new THREE.CatmullRomCurve3(ROAD.map(p=>V(p[0],0,p[1]))),A=[],B=[],n=90,w=3.4,D=[],E=[];for(let i=0;i<=n;i++){const p=c.getPoint(i/n),t=c.getTangent(i/n),s=V(-t.z,0,t.x).normalize();for(const q of[-1,1]){const x=p.x+s.x*q*w,z=p.z+s.z*q*w;A.push(x,Math.max(height(x,z),height(p.x,p.z))+.07,z);D.push(x-p.x>0?1:0,i)}if(i<n){const k=i*2;B.push(k,k+1,k+2,k+1,k+3,k+2);if(i%4<2)for(const q of[0]){const e=c.getPoint((i+.9)/n);E.push([p,e,t])}}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));g.setIndex(B);g.computeVertexNormals();if(g.attributes.normal.getY(20)<0){for(let i=0;i<B.length;i+=3)[B[i],B[i+1]]=[B[i+1],B[i]];g.setIndex(B);g.computeVertexNormals()}const m=new THREE.Mesh(g,M.asph);m.receiveShadow=true;scene.add(m);for(const[p,e,t]of E)box(M.wht,.14,.02,p.distanceTo(e),(p.x+e.x)/2,height(p.x,p.z)+.10,(p.z+e.z)/2,Math.atan2(t.x,t.z));
-    const y=9.5;for(let i=0;i<7;i++){const x=-177+i*1.5;box(i%2?M.wht:M.redp,1.5,.36,.12,x,y+1,186);box(i%2?M.redp:M.wht,1.5,.36,.12,x,y+.5,186)}for(const x of[-177.5,-172.5,-167.5]){box(M.dark,.16,1.5,.16,x,y+.7,186.1)}addBox(-179,185.6,-166,186.4);board(-164.5,y+2.3,182,3.6,4.2,2,['San Porkos 12 km','Road closed: pigs at work'],'#0d5a34','#ffffff')}
+    const y=9.5;for(let i=0;i<0;i++){const x=-177+i*1.5;box(i%2?M.wht:M.redp,1.5,.36,.12,x,y+1,186);box(i%2?M.redp:M.wht,1.5,.36,.12,x,y+.5,186)}board(-164.5,y+2.3,182,3.6,4.2,2,['Mountain View 12 km','Watch for traffic, and dinner'],'#0d5a34','#ffffff')}
+  {const x=-19,z=15;box(M.tin,3.2,.1,1.6,x,Y+2.5,z);for(const s of[-1.5,1.5])cyl(M.tin,.05,.05,2.5,x+s,Y+1.25,z-.7,8);box(M.glass,3,1.5,.05,x,Y+1.4,z-.75);box(M.wood,2.2,.1,.5,x,Y+.5,z-.4);box(M.wood,.1,.5,.4,x-.9,Y+.25,z-.4);box(M.wood,.1,.5,.4,x+.9,Y+.25,z-.4);addBox(x-1.6,z-.85,x+1.6,z-.1);board(x+2.6,Y+1.7,z,0,1.3,.9,['Bus','to the city'],'#0d4a7a','#ffffff')}
   for(const[m,g]of G){for(const q of g)for(const k of Object.keys(q.attributes))if(!['position','normal','uv'].includes(k))q.deleteAttribute(k);const o=new THREE.Mesh(mergeGeometries(g),m);o.castShadow=o.receiveShadow=true;scene.add(o)}
   U.glow=M.glow;
   const mud=new THREE.Mesh(new THREE.CircleGeometry(8.4,48),patch(new THREE.MeshStandardMaterial({color:0x2a190d,roughness:.16,transparent:true}),'mud',[['#include <common>','#include <common>\nvarying vec3 vW;'],['#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;']],[['#include <common>','#include <common>\nvarying vec3 vW;uniform float uTime;uniform vec3 uPig;\n'+NOI],['#include <map_fragment>','float mh=fb(vW.xz*1.3);diffuseColor.rgb*=.65+.9*mh;'],['#include <roughnessmap_fragment>','float roughnessFactor=mix(.10,.55,smoothstep(.4,.65,mh));'],['#include <normal_fragment_maps>',`{vec2 p=vW.xz;vec2 e=vec2(.08,0);float a=fb(p*1.3);vec2 d=vec2(fb((p+e.xy)*1.3)-a,fb((p+e.yx)*1.3)-a)*5.;vec2 r=p-uPig.xz;float l=length(r);d+=normalize(r+.001)*cos(l*8.-uTime*5.)*.18*exp(-l*1.1);d*=mix(.10,1.,exp(-length(vViewPosition)*.09));normal=normalize((viewMatrix*vec4(-d.x,1.,-d.y,0.)).xyz);}`]]));

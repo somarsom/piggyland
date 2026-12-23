@@ -22,8 +22,9 @@ export const PLACES={
   den:{name:'Wolf den',x:150,z:115,r:20},
   cave:{name:'Bear cave',x:-125,z:-135,r:17},
   orchard:{name:'Old orchard',x:42,z:85,r:19},
-  gate:{name:'Road to San Porkos',x:-172,z:176,r:9},
+  gate:{name:'Road to Mountain View',x:-172,z:176,r:9},
 };
+export const STOP=[-19,16.6]; // the bus stop in the Sty
 export const ROAD=[[-172,152],[-172,185],[-180,230],[-200,330]];
 export const RIVER=[[80,-60],[112,-110],[102,-165],[140,-225],[165,-330]];
 export const TRAILS=[

@@ -1,5 +1,6 @@
 // Who says what, and the story. Add a mission by adding an object to MISSIONS.
 import {PLACES as P} from './util.js';
+const CX=1500; // where the city starts, see city.js
 import {sfx} from './audio.js';
 const dist=(G,x,z)=>Math.hypot(G.pl.p.x-x,G.pl.p.z-z);
 export const NPCS=[
@@ -7,9 +8,13 @@ export const NPCS=[
   {id:'truffaut',name:'Old Truffaut',x:-6,z:-5.6,yaw:.9,fat:.6,size:1,pitch:.72,o:{spots:.62,spot:[.32,.27,.25],tone:[.86,.84,.86]},mood:'sit',chat:['My eyes are gone but my nose sees Tuesday.','Follow the wisps, young one. The green ones never lie.','Hold your breath near the red mushrooms. Or do not. I had a lovely afternoon.']},
   {id:'mabel',name:'Madame Mabel',x:-35,z:33.5,yaw:-2.3,fat:1.05,size:1.08,pitch:1.25,o:{spots:.31,spot:[.55,.22,.17]},mood:'idle',hat:'mushroom',shop:true,chat:['Mud today, gorgeous forever.','A muddy pig smells of nothing at all. Wolves hate that.','Truffles buy hats, darling. Hats buy respect.']},
   {id:'dumpling',name:'Mama Dumpling',x:9,z:8.6,yaw:-2.4,fat:.95,size:1.1,pitch:1.1,o:{tone:[1.06,.96,.95]},mood:'sit',chat:['Have you eaten? Eat again.','You look thin. Two hundred kilos and he calls himself a pig.','Never trust anyone who says "just a snack".']},
-  {id:'rasher',name:'Rasher',x:-14.5,z:4.6,yaw:1.4,fat:.45,size:.96,pitch:.86,o:{spots:.17,spot:[.028,.022,.022]},mood:'idle',hat:'shades',chat:['You did not see me. I was never here. I am always here.','The farmer counts his pumpkins on Sundays.','I know a guy in San Porkos. Big city. Bins the size of barns.']},
+  {id:'rasher',name:'Rasher',x:-14.5,z:4.6,yaw:1.4,fat:.45,size:.96,pitch:.86,o:{spots:.17,spot:[.028,.022,.022]},mood:'idle',hat:'shades',chat:['You did not see me. I was never here. I am always here.','The farmer counts his pumpkins on Sundays.','I know a pig in Mountain View. Crackling. Big city. Bins the size of barns.']},
   {id:'chop',name:'Speedy Chop',x:3,z:17,yaw:3.0,fat:.18,size:.94,pitch:1.3,o:{spots:.87,spot:[.42,.18,.09],tone:[1.02,.88,.80]},mood:'idle',chat:['I am not running away. I am training.','Save your puff for the straights. That is the secret.','Mud, bush, water. Three ways to lose a wolf.']},
-  {id:'gammon',name:'Grandpa Gammon',x:3.2,z:-14.2,yaw:.15,fat:1.15,size:1.16,pitch:.6,o:{spots:.45,spot:[.10,.08,.08],tone:[.80,.70,.70]},mood:'sit',chat:['I built that brick house. My brothers preferred straw. We do not talk about my brothers.','In my day the wolves were bigger. And politer.','The road past the farm goes to San Porkos. They closed it after what I did there.']},
+  {id:'gammon',name:'Grandpa Gammon',x:3.2,z:-14.2,yaw:.15,fat:1.15,size:1.16,pitch:.6,o:{spots:.45,spot:[.10,.08,.08],tone:[.80,.70,.70]},mood:'sit',chat:['I built that brick house. My brothers preferred straw. We do not talk about my brothers.','In my day the wolves were bigger. And politer.','The road past the farm goes to Mountain View. It was all orchards when I was a piglet. Delicious.']},
+  // ---- Mountain View
+  {id:'byte',name:'Byte',x:CX-10,z:-104,yaw:2.6,fat:.5,size:1,pitch:1.15,o:{spots:.71,spot:[.20,.16,.15]},mood:'idle',hat:'shades',chat:['I am in stealth. The startup, not the pig. The pig is very visible.','We are disrupting breakfast. Mostly by eating it.','My rent is nine truffles a month and I share a trough.']},
+  {id:'crackling',name:'Crackling',x:CX+236.5,z:-22,yaw:1.2,fat:.85,size:1.04,pitch:.8,o:{spots:.22,spot:[.05,.035,.03],tone:[.95,.85,.82]},mood:'idle',chat:['Rasher sent you? Tell him he owes me a bakery.','Castro Street. One mile of dinner.','Mind the cars on Villa. They think they own the road.']},
+  {id:'pancetta',name:'Donna Pancetta',x:CX+240,z:124,yaw:3.1,fat:1.15,size:1.1,pitch:1.35,o:{tone:[1.05,.94,.92]},mood:'idle',hat:'tophat',chat:['The acoustics here are divine. The snacks, less so.','I once held a high C for four minutes. They called an ambulance.','Art is suffering. Lunch is not.']},
 ];
 export const MISSIONS=[
   {id:'breakfast',title:'Breakfast of champions',giver:'hamlet',needs:[],pay:1,
@@ -36,7 +41,7 @@ export const MISSIONS=[
       const left=m.k.filter(q=>!q.got);if(left.length){m.goal=`Find the piglets: ${m.n} of 3`;m.marks=left.map(q=>({x:q.b.p.x,z:q.b.p.z,r:5}))}else{m.goal='Lead the piglets back to the Sty';m.marks=[{x:8,z:9,r:7}];if(dist(G,8,9)<13)return'back'}}},
   {id:'heist',title:'The great pumpkin heist',giver:'rasher',needs:['mud','nose'],pay:5,
     offer:['Psst. Big one. You like pumpkins? Course you do. Look at you.','Farmer Giles has a whole field of them. He also has a dog and a pitchfork. Details.','Get in, eat three pumpkins, get out. When they come after you, lose them. Bushes, lake, mud. Then find me.'],
-    done:['Three pumpkins and not one hole in you. You are wasted out here in the woods.','One day we do San Porkos together. Bakeries. Entire bakeries.'],
+    done:['Three pumpkins and not one hole in you. You are wasted out here in the woods.','Take the bus to Mountain View and find Crackling on Castro Street. Bakeries. Entire bakeries.'],
     start(G,m){m.n=0},on(G,m,e,d){if(e==='ate'&&d==='pumpkin'){m.n++;if(m.n===2)G.alarmFarm()}},
     tick(G,m){if(m.n<3){m.goal=G.onFarm?`Eat pumpkins: ${m.n} of 3`:"Go to Farmer Giles' field";m.marks=G.onFarm?G.pantry.items.filter(o=>o.t==='pumpkin'&&o.on).slice(0,30).map(o=>({x:o.x,z:o.z,small:1})):[{x:-160,z:112,r:6}]}else if(G.heat>0||G.onFarm){m.goal=G.heat?'Lose the farmer! Hide in bushes or outrun them':'Get off the farm';m.marks=[]}else return'back'}},
   {id:'race',title:'Need for swede',giver:'chop',needs:['piglets'],pay:4,
@@ -50,8 +55,25 @@ export const MISSIONS=[
       const c=m.r[m.i];m.goal=`Ring ${m.i+1} of ${m.r.length}. You are ${m.i>m.ri||m.i===m.ri&&dist(G,c[0],c[1])<Math.hypot(n.p.x-c[0],n.p.z-c[1])?'first':'second'}`;m.marks=[{x:c[0],z:c[1],r:4.5}];if(m.r[m.i+1])m.marks.push({x:m.r[m.i+1][0],z:m.r[m.i+1][1],small:1})}},
   {id:'wolf',title:'Who is afraid?',giver:'gammon',needs:['heist','race'],pay:12,gift:'crown',
     offer:['Sit down. The big one is back. Fenrick. He blew down two houses in my family.','He is waiting at the den with his gang. All that eating was not greed, child. It was training.','Go there. Put your head down and hit him like a wardrobe falling downstairs. Three or four good rams will do it.'],
-    done:['He RAN? Fenrick ran from a PIG?','Then the forest is yours. Wear the Crown of the Fat King. It has not fitted anyone in forty years.','And when they open that road... San Porkos will need a pig like you.'],
+    done:['He RAN? Fenrick ran from a PIG?','Then the forest is yours. Wear the Crown of the Fat King. It has not fitted anyone in forty years.','Mountain View will hear about this. They have pigs there who only eat salad.'],
     start(G,m){m.s=0},end(G,m){for(const w of m.w||[])if(!w.dead)w.gone()},on(G,m,e,d){if(e==='beaten'&&d.boss)m.win=true},
     tick(G,m){if(m.s===0){m.goal='Go to the wolf den';m.marks=[{x:P.den.x,z:P.den.z,r:10}];if(dist(G,P.den.x,P.den.z)<24){m.s=1;const b=G.addPred('wolf',P.den.x+5,P.den.z+3,{temp:true,hunt:true,boss:true,size:1.75,tone:[.36,.34,.38],k:{hp:150,dmg:20,reach:2.5,r:.65,name:'Fenrick',run:7.5}});m.w=[b,G.addPred('wolf',P.den.x+9,P.den.z-5,{temp:true,hunt:true}),G.addPred('wolf',P.den.x+8,P.den.z+8,{temp:true,hunt:true})];sfx.howl();G.say('Fenrick','Well, well. Dinner delivers itself.')}}
       else{if(m.win){for(const w of m.w)if(w.state!=='flee'){w.state='flee';w.t=8}G.say('Fenrick','This is NOT how the story goes!');m.w=m.w.slice();return'back'}const b=m.w[0];if(b.state==='back'||b.state==='roam'){if(dist(G,b.p.x,b.p.z)<40)b.state='chase'}m.boss={name:'Fenrick',k:Math.max(0,b.hp/b.k.hp)};m.goal='Ram Fenrick (F or left click) until he runs';m.marks=[{x:b.p.x,z:b.p.z,small:1}]}}},
+  // ---- Mountain View
+  {id:'bins',title:'Bin there, ate that',giver:'crackling',needs:[],city:1,pay:3,
+    offer:['You are the new pig from Villa Street. I can smell the carpet on you.','Lesson one of city life. They throw food AWAY here. In BINS. On purpose.','Eat four things on Castro Street. Bins, plates, whatever is not nailed down. When animal control shows up, lose them and come back.'],
+    done:['Look at you. City pig. There is noodle on your ear, leave it, it is fashion.','Three truffles. Do not spend them on rent.'],
+    start(G,m){m.n=0},on(G,m,e,d){if(e==='ate'&&['bin','donut','pizza','burrito','boba'].includes(d)){m.n++;if(m.n===4)G.callOfficers(2)}},
+    tick(G,m){if(m.n<4){m.goal=`Eat what the city leaves out: ${m.n} of 4`;m.marks=G.pantry.items.filter(o=>o.on&&o.x>CX+200&&['bin','donut','pizza','burrito','boba'].includes(o.t)&&dist(G,o.x,o.z)<60).slice(0,12).map(o=>({x:o.x,z:o.z,small:1}))}else if(G.heat){m.goal='Lose animal control! Outrun them or hide in a hedge';m.marks=[]}else return'back'}},
+  {id:'boba',title:'Boba run',giver:'byte',needs:[],city:1,pay:4,
+    offer:['Quick, you have legs. Our whole roadmap depends on brown sugar boba.','The Boba Hog on Castro Street. There and back in three minutes or the investors get sad.','Out of the gate, left along Villa, and look both ways. Cars do not brake for vision.'],
+    done:['It is still cold. You are a ten-times pig.','Four truffles and zero percent equity.'],
+    start(G,m){m.t=185;m.s=0},on(G,m,e){if(e==='car'){m.t-=12;G.say('You','Not the boba! It lost twelve seconds of freshness.')}},
+    tick(G,m,dt){m.t-=dt;if(m.t<=0)return G.fail('The boba went warm');const T=`${Math.floor(m.t/60)}:${String(Math.floor(m.t%60)).padStart(2,'0')}`;if(!m.s){m.goal=`Fetch the boba from Castro Street  ${T}`;m.marks=[{x:CX+235.5,z:-68,r:2.2}];if(dist(G,CX+235.5,-68)<3){m.s=1;sfx.check();G.say('Boba Hog','One large brown sugar, extra pearls. You are the third pig today.')}}
+      else{const n=G.npc('byte');m.goal=`Get it back to Byte while it is cold  ${T}`;m.marks=[{x:n.p.x,z:n.p.z,r:2.5}];if(dist(G,n.p.x,n.p.z)<5)return'back'}}},
+  {id:'opera',title:'The fat pig sings',giver:'pancetta',needs:['bins'],city:1,pay:6,gift:'tophat',
+    offer:['Tragedy! My tenor has been adopted by a family in Los Altos.','The show is now. The stage is there, in front of the arts centre. You have a mouth and no shame. Perfect.','Stand on the stage and give them five magnificent oinks.'],
+    done:['There were tears! There was applause! A man dropped his sandwich!','This hat belonged to a very great, very large tenor. Wear it well.'],
+    start(G,m){m.n=0;G.crowd=true},end(G){G.crowd=false},on(G,m,e){if(e==='sang'){m.n++;if(m.n<5)G.say('Crowd',['Ooh.','Is this experimental?','I can feel it in my chest.','Bravo!'][m.n-1])}},
+    tick(G,m){if(m.n>=5){G.say('Crowd','Encore! Encore!');return'back'}m.goal=`Oink from the stage: ${m.n} of 5`;m.marks=[{x:CX+267,z:128,r:3.4}]}},
 ];

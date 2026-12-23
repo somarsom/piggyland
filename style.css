@@ -39,3 +39,4 @@ button:hover{background:#40302a}button:focus-visible,input:focus-visible{outline
 .talking #hud{display:none}
 @media(max-width:760px){body:not(.touch) #goalw,body:not(.touch) #sub{left:auto;right:16px;transform:none;max-width:calc(100vw - 190px);text-align:right;font-size:17px}.keys{grid-template-columns:repeat(2,auto 1fr)}}
 @media(prefers-reduced-motion:reduce){#flash,#stars .on,.low{animation:none}}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .7s}

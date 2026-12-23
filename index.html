@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>PiggyLand</title>
-<meta name="claude:search" content="PiggyLand is a 3D open-world game in which you play a fat pig living in a forest. You eat acorns, mushrooms and pumpkins, dig up truffles, roll in mud, talk to other pigs, take on story missions and run from or ram wolves, a bear and a farmer. Realistic third-person look with a minimap and wanted stars, in the style of Grand Theft Auto.">
+<meta name="claude:search" content="PiggyLand is a 3D open-world game in which you play a fat pig with a forest and a flat in Mountain View, California. You eat acorns, mushrooms and pumpkins, dig up truffles, roll in mud, talk to other pigs, take on story missions and dodge traffic and run from wolves, a bear, a farmer and animal control. Realistic third-person look with a minimap and wanted stars, in the style of Grand Theft Auto.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@500;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -9,7 +9,7 @@
 </head><body>
 <canvas id="view" aria-label="Game view"></canvas><div id="hurt"></div>
 <section id="load"><h1>PiggyLand</h1><p id="loadt">Waking up</p><div class="track"><i id="loadb"></i></div></section>
-<section id="title" hidden><div><h1>PiggyLand</h1><p>You are a very fat pig in a very big forest. Eat everything. Do not get eaten.</p><button id="play" class="main">Start eating</button>
+<section id="title" hidden><div><h1>PiggyLand</h1><p>You are a very fat pig with a forest, a flat in Mountain View and no self-control. Eat everything. Do not get eaten.</p><button id="play" class="main">Start eating</button>
 <dl class="keys desk"><dt>WASD</dt><dd>Trot</dd><dt>Shift</dt><dd>Gallop</dd><dt>E</dt><dd>Eat, dig, talk</dd><dt>F or click</dt><dd>Ram</dd><dt>Q</dt><dd>Sniff</dd><dt>C</dt><dd>Sneak</dd><dt>Space</dt><dd>Hop</dd><dt>M</dt><dd>Map</dd><dt>G</dt><dd>Oink</dd></dl></div></section>
 <section id="hud" hidden>
  <div id="miniw"><canvas id="mini"></canvas><div class="bars"><div id="hpw"><i id="hp"></i><span>Health</span></div><div><i id="st"></i><span>Puff</span></div><div id="fdw"><i id="fd"></i><span>Belly</span></div><div><i id="mdb"></i><span>Mud</span></div></div></div>
@@ -21,10 +21,11 @@
  <div id="pads"><div id="stick"><i id="knob"></i></div><button id="bM">Menu</button><button id="bE">Eat</button><button id="bF">Ram</button><button id="bJ">Hop</button><button id="bS">Run</button><button id="bQ">Sniff</button><button id="bC">Sneak</button></div>
 </section>
 <section id="talk" hidden><div><b id="tw"></b><p id="tt"></p><div id="tc"></div></div></section>
+<div id="fade"></div>
 <div id="big" hidden><b id="biga"></b><span id="bigb"></span></div>
 <section id="shop" class="sheet" hidden><div><h2>Mabel's hats</h2><p id="purse"></p><div id="hats"></div><button id="shopx" class="main">Done</button></div></section>
 <section id="bigmap" class="sheet" hidden><div><canvas id="bigc"></canvas><button id="mapx" class="main">Close map</button></div></section>
-<section id="pause" class="sheet" hidden><div><h2>Having a lie down</h2><p id="stats"></p><button id="resume" class="main">Back to the forest</button><label for="vol">Sound<input id="vol" type="range" min="0" max="100" value="80"></label><button id="q">Graphics</button><button id="wipe">Start over</button>
+<section id="pause" class="sheet" hidden><div><h2>Having a lie down</h2><p id="stats"></p><button id="resume" class="main">Back to eating</button><label for="vol">Sound<input id="vol" type="range" min="0" max="100" value="80"></label><button id="q">Graphics</button><button id="wipe">Start over</button>
 <dl class="keys desk"><dt>WASD</dt><dd>Trot</dd><dt>Shift</dt><dd>Gallop</dd><dt>E</dt><dd>Eat, dig, talk</dd><dt>F or click</dt><dd>Ram</dd><dt>Q</dt><dd>Sniff</dd><dt>C</dt><dd>Sneak</dd><dt>Space</dt><dd>Hop</dd><dt>M</dt><dd>Map</dd><dt>G</dt><dd>Oink</dd></dl></div></section>
 <script>document.getElementById('stars').innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.6l-6.4 3.7 1.6-7.1L1.800 9.400l7.200-.800z"/></svg>'.repeat(5)</script>
 <script type="module" src="js/main.js"></script>

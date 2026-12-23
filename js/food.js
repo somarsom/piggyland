@@ -20,11 +20,20 @@ const G={
   pumpkin(){const g=new THREE.SphereGeometry(.30,40,20),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),k=1-.10*Math.pow(Math.abs(Math.sin(a*5)),.5)*0-.09*(1-Math.abs(Math.sin(a*5)))**1.5;p.setXYZ(i,p.getX(i)*k,p.getY(i)*.76-(Math.hypot(p.getX(i),p.getZ(i))<.09?.04:0),p.getZ(i)*k)}g.computeVertexNormals();return[col(g.translate(0,.22,0),'#d0600e'),C(.022,.04,.13,0,.47,0,'#55632a',7),S(.2,.32,.04,.1,'#3f5a22',1,.1,.8),S(.18,-.28,.05,-.15,'#486628',1,.1,.8)]},
   cabbage(){const g=[S(.14,0,.14,0,'#9dbb62')];for(let i=0;i<9;i++){const a=i*2.4,m=new THREE.SphereGeometry(.17,10,6,0,1.7,.5,1.3).rotateX(-.35).translate(0,.02,.015).rotateY(a);g.push(col(m,i%2?'#5e8a3c':'#79a34a'))}return g},
 };
+Object.assign(G,{
+  donut(){const g=[];for(const[x,z,c]of[[0,0,'#e87aa0'],[.2,.09,'#5a2f1a'],[.05,.22,'#f2e6c8']]){g.push(col(new THREE.TorusGeometry(.062,.034,8,18).rotateX(1.57).translate(x,.035,z),'#c98a45'),col(new THREE.TorusGeometry(.062,.032,8,18).rotateX(1.57).scale(1,.7,1).translate(x,.052,z),c))}return g},
+  pizza(){const t=new THREE.CylinderGeometry(.24,.24,.022,20).translate(0,.03,0),g=[col(new THREE.BoxGeometry(.56,.02,.56).translate(0,.01,0),'#b98f5c'),col(new THREE.BoxGeometry(.56,.5,.02).rotateX(-.35).translate(0,.24,-.36),'#a87e4e'),col(t,'#d99a3c'),col(new THREE.TorusGeometry(.235,.022,6,22).rotateX(1.57).translate(0,.035,0),'#a8662a')];for(let i=0;i<8;i++){const a=i*2.4,r=.05+i*.018;g.push(C(.034,.034,.008,Math.cos(a)*r,.045,Math.sin(a)*r,'#a02a18',10))}return g},
+  burrito:()=>[col(new THREE.CapsuleGeometry(.06,.18,4,12).rotateZ(1.57).translate(0,.06,0),'#d9b887'),col(new THREE.CylinderGeometry(.066,.066,.15,14).rotateZ(1.57).translate(-.07,.06,0),'#b9bec4'),S(.05,.13,.06,0,'#6f8a2e',.5,1,1)],
+  boba(){const g=[C(.055,.042,.17,0,.085,0,'#c99a6a',16),C(.058,.058,.012,0,.175,0,'#f4eee4',16),C(.008,.008,.16,.012,.23,0,'#e8508a',8)];for(let i=0;i<9;i++)g.push(S(.012,Math.cos(i*2.4)*.034,.02+(i%3)*.014,Math.sin(i*2.4)*.034,'#1a0f0a'));return g},
+  orange:()=>[S(.055,0,.052,0,'#e07a10'),S(.055,.15,.052,.06,'#e58a18'),S(.05,.04,.05,.17,'#d86f0c')],
+  bin(){const g=[C(.30,.25,.86,0,.43,0,'#2f5a3c',18),C(.32,.32,.05,0,.86,0,'#1d3a27',18),C(.24,.24,.04,0,.89,0,'#0a0d0b',16),S(.15,.05,.95,.03,'#d9d4c6',1.2,.6,1),S(.1,-.12,.94,-.05,'#b98f5c'),S(.07,.12,.96,-.12,'#c0392b')];return g},
+});
 export const FOOD={ // food value, fat gained, health, what the prompt says
   acorn:{name:'acorns',fill:7,fat:.010,hp:2},mushroom:{name:'mushrooms',fill:9,fat:.012,hp:4},toadstool:{name:'the suspicious red mushroom',fill:3,fat:.004,hp:-12},apple:{name:'fallen apples',fill:12,fat:.016,hp:6},berry:{name:'berries',fill:10,fat:.010,hp:8},grub:{name:'juicy grubs',fill:8,fat:.013,hp:4},
-  truffle:{name:'truffle',fill:4,fat:.004,hp:10,dig:1},pumpkin:{name:'pumpkin',fill:30,fat:.045,hp:12,farm:1},cabbage:{name:'cabbage',fill:14,fat:.018,hp:8,farm:1},corn:{name:'sweetcorn',fill:13,fat:.022,hp:6,farm:1}};
+  truffle:{name:'truffle',fill:4,fat:.004,hp:10,dig:1},pumpkin:{name:'pumpkin',fill:30,fat:.045,hp:12,farm:1},cabbage:{name:'cabbage',fill:14,fat:.018,hp:8,farm:1},corn:{name:'sweetcorn',fill:13,fat:.022,hp:6,farm:1},
+  donut:{name:'doughnuts',fill:18,fat:.035,hp:6,city:1},pizza:{name:'a whole pizza',fill:28,fat:.045,hp:10,city:1},burrito:{name:'a burrito',fill:22,fat:.035,hp:10,city:1},boba:{name:'boba tea',fill:12,fat:.022,hp:5,city:1},orange:{name:'oranges',fill:11,fat:.012,hp:8},bin:{name:'everything in this bin',fill:20,fat:.03,hp:3,city:1}};
 export class Pantry{
-  constructor(scene){this.items=[];const r=rng(55),L={},add=(t,x,z,o={})=>(L[t]??=[]).push({t,x,z,y:height(x,z),s:.95+r()*.4,ry:r()*6.28,on:true,k:1,back:0,...o});
+  constructor(scene,extra){this.items=[];const r=rng(55),L={},add=(t,x,z,o={})=>(L[t]??=[]).push({t,x,z,y:height(x,z),s:.95+r()*.4,ry:r()*6.28,on:true,k:1,back:0,...o});
     const ok=(x,z)=>height(x,z)>1&&Math.hypot(x,z)<250;
     const oaks=spots.oak.filter(o=>Math.hypot(o.x,o.z)<230).sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z));
     oaks.forEach((o,i)=>{if(i>40&&i%4)return;const a=r()*6.28,d=1+r()*2;add('acorn',o.x+Math.cos(a)*d,o.z+Math.sin(a)*d)});
@@ -37,6 +46,7 @@ export class Pantry{
     for(const o of spots.log)add('grub',o.x+.75,o.z+.75);spots.bush.forEach((b,i)=>{if(i%4===0)add('berry',b.x,b.z,{s:b.s,reach:1.2})});
     const f=FIELD;for(let i=0;i<5;i++)for(let j=0;j<6;j++)add('pumpkin',f.x0+4+i*2.7+r()*.5,f.z0+3.5+j*2.5+r()*.5,{s:.9+r()*.7,reach:.3});for(let i=0;i<6;i++)for(let j=0;j<6;j++)add('cabbage',f.x0+19+i*2.1,f.z0+3+j*2.1);
     for(let i=0;i<19;i++)for(let j=0;j<7;j++)add('corn',f.x0+2.5+i*1.5,f.z0+20.5+j*1.3+r()*.3,{s:1.0+r()*.25});
+    extra?.(add);
     const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5});this.M={};
     for(const t in L){let g,mat=m;if(t==='corn'){const q=[];for(let i=0;i<3;i++)q.push(new THREE.PlaneGeometry(1.25,2.1).translate(0,1,0).rotateY(i*1.05));g=mergeGeometries(q);mat=new THREE.MeshStandardMaterial({map:foliage('corn'),alphaTest:.4,side:THREE.DoubleSide,roughness:.8})}else g=mergeGeometries(G[t]().map(a=>{a=a.index?a.toNonIndexed():a;a.deleteAttribute('uv');return a}));
       const I=new THREE.InstancedMesh(g,mat,L[t].length);I.castShadow=I.receiveShadow=true;L[t].forEach((o,i)=>{o.i=i;if(FOOD[t].dig){o.on=true;o.hid=true}this.set(I,o)});I.frustumCulled=false;scene.add(I);this.M[t]=I;this.items.push(...L[t])}
@@ -44,7 +54,7 @@ export class Pantry{
   }
   set(I,o){if(o.i<0)return;const k=o.hid?.0001:o.s*Math.max(.0001,o.k);D.position.set(o.x,o.y,o.z);D.rotation.y=o.ry;D.scale.setScalar(k);D.updateMatrix();I.setMatrixAt(o.i,D.matrix);I.instanceMatrix.needsUpdate=true}
   // only what is close enough to see goes to the graphics card
-  cull(x,z){for(const t in this.L){const I=this.M[t],R=t==='corn'||t==='pumpkin'?130:t==='berry'?80:42;let n=0;for(const o of this.L[t]){if(o.hid||o.k<=0||Math.hypot(o.x-x,o.z-z)>R){o.i=-1;continue}o.i=n++;this.set(I,o)}I.count=n;I.visible=n>0}}
+  cull(x,z){for(const t in this.L){const I=this.M[t],R=t==='corn'||t==='pumpkin'||t==='bin'?130:t==='berry'?80:42;let n=0;for(const o of this.L[t]){if(o.hid||o.k<=0||Math.hypot(o.x-x,o.z-z)>R){o.i=-1;continue}o.i=n++;this.set(I,o)}I.count=n;I.visible=n>0}}
   eat(o){o.on=false;o.dying=true;o.back=o.t==='truffle'?260:150}
   dig(o){o.hid=false;o.k=.02;this.t=0}
   nearest(x,z,R,f){let b=null,m=R;for(const o of this.items){if(!o.on||f&&!f(o))continue;const d=Math.hypot(o.x-x,o.z-z)-(o.reach||0);if(d<m){m=d;b=o}}return b}
